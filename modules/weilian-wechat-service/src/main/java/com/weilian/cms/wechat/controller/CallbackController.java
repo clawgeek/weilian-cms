@@ -35,10 +35,10 @@ public class CallbackController {
     }
 
     @GetMapping
-    public String verify(@RequestParam String signature,
-                         @RequestParam String timestamp,
-                         @RequestParam String nonce,
-                         @RequestParam(required = false) String echostr) {
+    public String verify(@RequestParam(name = "signature") String signature,
+                         @RequestParam(name = "timestamp") String timestamp,
+                         @RequestParam(name = "nonce") String nonce,
+                         @RequestParam(name = "echostr", required = false) String echostr) {
         if (SignatureUtil.check(signature, properties.getToken(), timestamp, nonce, null)) {
             return echostr == null ? "" : echostr;
         }

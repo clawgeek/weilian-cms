@@ -29,16 +29,16 @@ public class OAuthController {
 
     /** 生成微信授权跳转地址。 */
     @GetMapping("/oauth/url")
-    public Result<String> oauthUrl(@RequestParam String redirectUri,
-                                    @RequestParam(required = false) String state,
-                                    @RequestParam(required = false) String scope) {
+    public Result<String> oauthUrl(@RequestParam(name = "redirectUri") String redirectUri,
+                                    @RequestParam(name = "state", required = false) String state,
+                                    @RequestParam(name = "scope", required = false) String scope) {
         return Result.ok(oAuthService.authorizeUrl(redirectUri, state, scope));
     }
 
     /** 授权回调：code 换 openid 与用户信息。 */
     @GetMapping("/oauth/callback")
-    public Result<WxUser> callback(@RequestParam String code,
-                                   @RequestParam(required = false) String state) {
+    public Result<WxUser> callback(@RequestParam(name = "code") String code,
+                                   @RequestParam(name = "state", required = false) String state) {
         Map<?, ?> token = oAuthService.code2Session(code);
         String oauthToken = String.valueOf(token.get("access_token"));
         String openid = String.valueOf(token.get("openid"));
@@ -48,7 +48,7 @@ public class OAuthController {
 
     /** 生成 JS-SDK wx.config 签名参数。 */
     @GetMapping("/jsconfig")
-    public Result<JsSdkConfig> jsConfig(@RequestParam String url) {
+    public Result<JsSdkConfig> jsConfig(@RequestParam(name = "url") String url) {
         return Result.ok(jsSdkService.buildConfig(url));
     }
 }

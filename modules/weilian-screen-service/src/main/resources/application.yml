@@ -1,0 +1,21 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: weilian-screen-service
+  rabbitmq:
+    host: ${MQ_HOST:localhost}
+    port: ${MQ_PORT:5672}
+    username: ${MQ_USER:guest}
+    password: ${MQ_PASSWORD:guest}
+
+weilian:
+  mq:
+    type: ${MQ_TYPE:memory}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

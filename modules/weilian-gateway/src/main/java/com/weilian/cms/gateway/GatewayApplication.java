@@ -1,0 +1,16 @@
+package com.weilian.cms.gateway;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+/**
+ * API 网关：统一入口、路由转发、跨域、鉴权透传。
+ * 高可用部署时可多实例 + Nginx/负载均衡，无状态设计支持水平扩容。
+ */
+@SpringBootApplication
+public class GatewayApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(GatewayApplication.class, args);
+    }
+}

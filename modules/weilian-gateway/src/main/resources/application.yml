@@ -1,0 +1,36 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: weilian-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: wechat-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/wechat/**
+        - id: user-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/user/**
+        - id: activity-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/activity/**
+        - id: screen-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/screen/**
+      default-filters:
+        - StripPrefix=0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

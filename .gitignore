@@ -1,0 +1,21 @@
+# 构建产物
+target/
+*.class
+*.jar
+!.mvn/wrapper/*.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.project
+.classpath
+
+# 环境与日志
+.env
+*.log
+logs/
+
+# 系统
+.DS_Store
+Thumbs.db

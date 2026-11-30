@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微联CMS · 营销活动 H5</title>
+    <style>
+        :root { --primary:#1677ff; --bg:#f5f7fa; --panel:#fff; --border:#e8ecf1; --sub:#6b7280; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:#1f2329; padding:16px; max-width:480px; margin:0 auto; }
+        .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:16px; }
+        h1 { font-size:18px; margin-bottom:12px; }
+        .tabs { display:flex; gap:8px; margin-bottom:16px; }
+        .tabs button { flex:1; padding:10px; border:1px solid var(--border); background:#fff; border-radius:10px; color:var(--sub); }
+        .tabs button.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+        input { width:100%; padding:10px; border:1px solid var(--border); border-radius:8px; margin-bottom:10px; }
+        .big-btn { width:100%; padding:14px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-size:16px; }
+        .result { margin-top:14px; padding:14px; border-radius:10px; background:#e6f4ff; text-align:center; font-size:15px; }
+        .wheel { width:220px; height:220px; margin:16px auto; border-radius:50%; background:conic-gradient(#ff7875 0 45deg,#ffd666 45 90deg,#95de64 90 135deg,#69b1ff 135 180deg,#ff7875 180 225deg,#ffd666 225 270deg,#95de64 270 315deg,#69b1ff 315 360deg); transition:transform 4s cubic-bezier(.2,.8,.2,1); position:relative; }
+        .wheel .pointer { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:16px solid #1f2329; }
+        .box { width:140px; height:140px; margin:16px auto; border-radius:18px; background:linear-gradient(135deg,#1677ff,#69b1ff); display:flex; align-items:center; justify-content:center; color:#fff; font-size:40px; }
+        .shake { animation:shake .6s; }
+        @keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-12deg)} 75%{transform:rotate(12deg)} }
+        .muted { color:var(--sub); font-size:12px; }
+        .feed { font-size:13px; line-height:1.9; }
+    </style>
+</head>
+<body>
+<h1>🎉 微联CMS 营销活动</h1>
+<div class="card">
+    <input id="openid" placeholder="OpenID（演示手填，正式由 OAuth 回调写入）" value="demo-user-001">
+    <input id="nickname" placeholder="昵称" value="现场用户">
+</div>
+
+<div class="tabs">
+    <button class="active" data-t="redpacket">抢红包</button>
+    <button data-t="roulette">大转盘</button>
+    <button data-t="blind_box">开盲盒</button>
+</div>
+
+<div class="card" id="panel-redpacket">
+    <div style="text-align:center;font-size:48px">🧧</div>
+    <button class="big-btn" onclick="draw('redpacket')">拆开红包</button>
+    <div class="result" id="rp-result"></div>
+</div>
+
+<div class="card hidden" id="panel-roulette">
+    <div class="wheel" id="wheel"><div class="pointer"></div></div>
+    <button class="big-btn" onclick="draw('roulette')">开始抽奖</button>
+    <div class="result" id="rt-result"></div>
+</div>
+
+<div class="card hidden" id="panel-blind_box">
+    <div class="box" id="box">🎁</div>
+    <button class="big-btn" onclick="draw('blind_box')">打开盲盒</button>
+    <div class="result" id="bb-result"></div>
+</div>
+
+<div class="card">
+    <h2>最近中奖</h2>
+    <div class="feed" id="feed">加载中…</div>
+</div>
+
+<script>
+    const API = location.origin.startsWith('http') ? location.origin : 'http://localhost:8080';
+    const $ = id => document.getElementById(id);
+    let rotation = 0;
+
+    document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        ['redpacket','roulette','blind_box'].forEach(t => $('panel-' + t).classList.toggle('hidden', t !== b.dataset.t));
+    });
+
+    async function draw(type) {
+        const body = { campaignId: 1, openid: $('openid').value, nickname: $('nickname').value, requestId: Date.now() + '-' + Math.random() };
+        const r = await fetch(API + '/activity/draw', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+        const j = await r.json();
+        if (j.code !== 0) { alert(j.message); return; }
+        const d = j.data;
+        if (type === 'roulette') {
+            rotation += 360 * 3 + (d.wheelIndex * 45);
+            $('wheel').style.transform = `rotate(${rotation}deg)`;
+        }
+        if (type === 'blind_box') {
+            $('box').classList.add('shake');
+            setTimeout(() => $('box').classList.remove('shake'), 600);
+        }
+        const el = type === 'redpacket' ? $('rp-result') : type === 'roulette' ? $('rt-result') : $('bb-result');
+        el.textContent = d.message + '：' + d.prizeName + (d.amount ? '（' + d.amount + ' 分）' : '');
+        loadFeed();
+    }
+
+    async function loadFeed() {
+        const r = await fetch(API + '/activity/winners/latest?limit=10');
+        const j = await r.json();
+        $('feed').innerHTML = (j.data || []).map(w => `🎉 ${w.nickname || w.openid} · ${w.prizeName}`).join('<br>') || '暂无中奖记录';
+    }
+    loadFeed();
+</script>
+</body>
+</html>

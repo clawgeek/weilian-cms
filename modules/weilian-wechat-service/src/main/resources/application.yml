@@ -1,0 +1,20 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: weilian-wechat-service
+
+weilian:
+  wechat:
+    appid: ${WX_APPID:wx_demo_appid}
+    secret: ${WX_SECRET:wx_demo_secret}
+    token: ${WX_TOKEN:weilian-token}
+    encoding-aes-key: ${WX_AES_KEY:}
+    oauth-redirect-base: ${WX_OAUTH_BASE:http://localhost:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

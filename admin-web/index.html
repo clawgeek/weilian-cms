@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微联CMS · 微信营销助手 后台管理</title>
+    <style>
+        :root {
+            --primary: #1677ff;
+            --bg: #f5f7fa;
+            --panel: #ffffff;
+            --border: #e8ecf1;
+            --text: #1f2329;
+            --sub: #6b7280;
+            --ok: #52c41a;
+            --warn: #faad14;
+            --err: #ff4d4f;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); }
+        header { height: 56px; background: var(--panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 24px; gap: 12px; }
+        header .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        header h1 { font-size: 17px; }
+        header .sub { color: var(--sub); font-size: 13px; }
+        .layout { display: flex; min-height: calc(100vh - 56px); }
+        aside { width: 208px; background: var(--panel); border-right: 1px solid var(--border); padding: 16px 0; }
+        aside .item { padding: 11px 24px; cursor: pointer; color: var(--sub); font-size: 14px; }
+        aside .item.active, aside .item:hover { color: var(--primary); background: #e6f4ff; }
+        main { flex: 1; padding: 24px; }
+        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+        .card h2 { font-size: 15px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+        th { color: var(--sub); font-weight: 500; }
+        .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+        input, select, textarea { border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; background: #fff; }
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+        button { border: none; border-radius: 6px; padding: 8px 16px; font-size: 13px; cursor: pointer; background: var(--primary); color: #fff; }
+        button.ghost { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+        .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #e6f4ff; color: var(--primary); }
+        .stat { display: flex; gap: 16px; }
+        .stat .box { flex: 1; background: var(--bg); border-radius: 10px; padding: 18px; text-align: center; }
+        .stat .num { font-size: 26px; font-weight: 700; color: var(--primary); }
+        .stat .lbl { color: var(--sub); font-size: 13px; margin-top: 4px; }
+        .hidden { display: none; }
+        .muted { color: var(--sub); font-size: 12px; }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        label { font-size: 13px; color: var(--sub); display: block; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">联</div>
+    <h1>微联CMS · 微信营销助手</h1>
+    <span class="sub">服务号接入 · 红包 / 大转盘 / 盲盒 / 互动大屏</span>
+</header>
+<div class="layout">
+    <aside>
+        <div class="item active" data-tab="campaign">活动管理</div>
+        <div class="item" data-tab="prize">奖品配置</div>
+        <div class="item" data-tab="winners">中奖记录</div>
+        <div class="item" data-tab="screen">互动大屏</div>
+        <div class="item" data-tab="wechat">服务号接入</div>
+    </aside>
+    <main>
+        <section id="tab-campaign">
+            <div class="card">
+                <h2>新建活动</h2>
+                <div class="form-grid">
+                    <div><label>活动类型</label>
+                        <select id="f-type">
+                            <option value="redpacket">抢红包</option>
+                            <option value="roulette">大转盘抽奖</option>
+                            <option value="blind_box">开盲盒</option>
+                        </select>
+                    </div>
+                    <div><label>活动标题</label><input id="f-title" placeholder="例如：双十二红包雨"></div>
+                    <div><label>每人每日限次</label><input id="f-limit" type="number" value="1"></div>
+                    <div style="align-self:end"><button onclick="createCampaign()">创建活动</button></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>活动列表</h2>
+                <table>
+                    <thead><tr><th>ID</th><th>编码</th><th>类型</th><th>标题</th><th>每日限次</th><th>状态</th></tr></thead>
+                    <tbody id="campaignBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-prize" class="hidden">
+            <div class="card">
+                <h2>为活动配置奖品</h2>
+                <div class="form-grid">
+                    <div><label>活动 ID</label><input id="p-campaign" placeholder="campaignId"></div>
+                    <div><label>奖品名称</label><input id="p-name" placeholder="10元现金红包"></div>
+                    <div><label>奖品类型</label>
+                        <select id="p-type">
+                            <option value="CASH">现金</option>
+                            <option value="COUPON">优惠券</option>
+                            <option value="POINTS">积分</option>
+                            <option value="GOODS">实物</option>
+                            <option value="NOTHING">谢谢参与</option>
+                        </select>
+                    </div>
+                    <div><label>权重</label><input id="p-weight" type="number" value="10"></div>
+                    <div><label>库存</label><input id="p-stock" type="number" value="100"></div>
+                    <div><label>金额/积分（分）</label><input id="p-amount" type="number" value="100"></div>
+                    <div><label>转盘扇区序号</label><input id="p-wheel" type="number" value="0"></div>
+                    <div style="align-self:end"><button onclick="addPrize()">添加奖品</button></div>
+                </div>
+            </div>
+            <div class="card">
+                <h2>奖品池</h2>
+                <table>
+                    <thead><tr><th>ID</th><th>活动ID</th><th>名称</th><th>类型</th><th>权重</th><th>库存</th><th>金额</th></tr></thead>
+                    <tbody id="prizeBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-winners" class="hidden">
+            <div class="card">
+                <h2>最新中奖记录</h2>
+                <table>
+                    <thead><tr><th>时间</th><th>OpenID</th><th>昵称</th><th>活动</th><th>奖品</th><th>类型</th><th>金额</th><th>状态</th></tr></thead>
+                    <tbody id="winnerBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="tab-screen" class="hidden">
+            <div class="stat">
+                <div class="box"><div class="num" id="onlineCount">-</div><div class="lbl">大屏在线连接</div></div>
+                <div class="box"><div class="num" id="winnerCount">-</div><div class="lbl">最近中奖播报</div></div>
+            </div>
+            <div class="card">
+                <h2>发送测试弹幕</h2>
+                <div class="row">
+                    <input id="barrageName" placeholder="昵称" value="现场用户">
+                    <input id="barrageText" placeholder="弹幕内容" value="恭喜中奖！">
+                    <button onclick="sendBarrage()">广播弹幕</button>
+                </div>
+            </div>
+            <div class="card">
+                <h2>大屏实时播报</h2>
+                <div id="screenWinners" class="muted">等待中奖事件…</div>
+            </div>
+        </section>
+
+        <section id="tab-wechat" class="hidden">
+            <div class="card">
+                <h2>服务号接入配置</h2>
+                <p class="muted">在微信公众平台「服务器配置」填写：URL、Token、EncodingAESKey；消息回调验签与 OAuth 换 openid 由 wechat-service 完成，AppSecret 仅保存在服务端。</p>
+                <table>
+                    <tbody>
+                    <tr><th>回调地址 URL</th><td>https://你的域名/wechat/callback</td></tr>
+                    <tr><th>网页授权回调</th><td>https://你的域名/wechat/oauth/callback</td></tr>
+                    <tr><th>授权作用域</th><td>snsapi_userinfo（获取昵称头像）/ snsapi_base（静默授权）</td></tr>
+                    </tbody>
+                </table>
+                <div class="row" style="margin-top:16px">
+                    <input id="redirectUri" placeholder="授权后跳转地址" style="width:320px">
+                    <button onclick="buildOauthUrl()">生成授权链接</button>
+                </div>
+                <div id="oauthUrl" class="muted" style="margin-top:10px"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const API = location.origin.startsWith('http') ? location.origin : 'http://localhost:8080';
+    const $ = id => document.getElementById(id);
+
+    document.querySelectorAll('aside .item').forEach(item => {
+        item.onclick = () => {
+            document.querySelectorAll('aside .item').forEach(i => i.classList.remove('active'));
+            item.classList.add('active');
+            ['campaign','prize','winners','screen','wechat'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== item.dataset.tab));
+            if (item.dataset.tab === 'winners') loadWinners();
+            if (item.dataset.tab === 'screen') loadScreen();
+        };
+    });
+
+    async function api(path, opts) {
+        const r = await fetch(API + path, opts);
+        const j = await r.json();
+        if (j.code !== 0) throw new Error(j.message || '请求失败');
+        return j.data;
+    }
+
+    async function createCampaign() {
+        const body = { title: $('f-title').value, type: $('f-type').value, dailyLimit: +$('f-limit').value };
+        await api('/activity/campaign', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+        $('f-title').value = '';
+        loadCampaigns();
+    }
+
+    async function loadCampaigns() {
+        const list = await api('/activity/campaign/list');
+        $('campaignBody').innerHTML = list.map(c =>
+            `<tr><td>${c.id}</td><td>${c.code}</td><td><span class="tag">${c.type}</span></td><td>${c.title}</td><td>${c.dailyLimit}</td><td>${c.status}</td></tr>`
+        ).join('');
+    }
+
+    async function addPrize() {
+        const body = {
+            name: $('p-name').value, prizeType: $('p-type').value, weight: +$('p-weight').value,
+            totalStock: +$('p-stock').value, amount: +$('p-amount').value, wheelIndex: +$('p-wheel').value
+        };
+        await api(`/activity/campaign/${$('p-campaign').value}/prize`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+        loadPrizes();
+    }
+
+    async function loadPrizes() {
+        const cid = $('p-campaign').value;
+        if (!cid) return;
+        const list = await api(`/activity/campaign/${cid}/prizes`);
+        $('prizeBody').innerHTML = list.map(p =>
+            `<tr><td>${p.id}</td><td>${p.campaignId}</td><td>${p.name}</td><td>${p.prizeType}</td><td>${p.weight}</td><td>${p.remainStock}/${p.totalStock}</td><td>${p.amount}</td></tr>`
+        ).join('');
+    }
+
+    async function loadWinners() {
+        const list = await api('/activity/winners/latest?limit=30');
+        $('winnerBody').innerHTML = list.map(r =>
+            `<tr><td>${r.createdAt}</td><td>${r.openid}</td><td>${r.nickname || '-'}</td><td>${r.campaignId}</td><td>${r.prizeName}</td><td>${r.prizeType}</td><td>${r.amount}</td><td>${r.status}</td></tr>`
+        ).join('') || '<tr><td colspan="8" class="muted">暂无记录</td></tr>';
+    }
+
+    async function loadScreen() {
+        const s = await api('/screen/state');
+        $('onlineCount').textContent = s.online;
+        $('winnerCount').textContent = s.winners.length;
+        $('screenWinners').innerHTML = s.winners.map(w =>
+            `<div>🎉 ${w.nickname || w.openid} 获得 ${w.prizeName}</div>`).join('') || '等待中奖事件…';
+    }
+
+    async function sendBarrage() {
+        await api('/screen/barrage', { method: 'POST', headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({ nickname: $('barrageName').value, text: $('barrageText').value }) });
+        loadScreen();
+    }
+
+    async function buildOauthUrl() {
+        const redirect = encodeURIComponent($('redirectUri').value);
+        const data = await api('/wechat/oauth/url?redirectUri=' + redirect);
+        $('oauthUrl').textContent = data;
+    }
+
+    loadCampaigns();
+    setInterval(() => { if (!$('tab-screen').classList.contains('hidden')) loadScreen(); }, 5000);
+</script>
+</body>
+</html>
